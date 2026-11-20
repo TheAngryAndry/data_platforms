@@ -18,7 +18,7 @@ install -d -o root -g hadoop -m 0755 /etc/hadoop/conf
 cp -a /opt/hadoop/etc/hadoop/. /etc/hadoop/conf/
 install -o root -g hadoop -m 0644 config/* /etc/hadoop/conf/
 
-install -d -o hdfs -g hadoop -m 0750 /var/lib/hadoop-hdfs/tmp /var/log/hadoop-hdfs
+install -d -o hdfs -g hadoop -m 0750 /var/lib/hadoop-hdfs/tmp /var/log/hadoop-hdfs /run/hadoop-hdfs
 install -d -o hdfs -g hadoop -m 0700 /data/hdfs/{namenode,datanode,secondary}
 
 install -o root -g root -m 0644 systemd/*.service /etc/systemd/system/

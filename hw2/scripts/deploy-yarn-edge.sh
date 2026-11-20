@@ -12,7 +12,12 @@ for host in $DATANODE_HOSTS; do
   }
 done
 ssh "${ssh_opts[@]}" "$SSH_USER@$NAMENODE_HOST" \
-  'systemctl is-active --quiet hdfs-namenode && systemctl is-active --quiet hdfs-secondarynamenode && sudo -u hdfs /opt/hadoop/bin/hdfs --config /etc/hadoop/conf dfsadmin -report' || {
+  'systemctl is-active --quiet hdfs-namenode && systemctl is-active --quiet hdfs-secondarynamenode || exit 1
+   for attempt in $(seq 1 30); do
+     sudo -u hdfs /opt/hadoop/bin/hdfs --config /etc/hadoop/conf dfsadmin -safemode wait && exit 0
+     sleep 2
+   done
+   exit 1' || {
     echo 'YARN requires running HDFS. Complete deploy-hdfs-edge.sh first.' >&2
     exit 1
   }
