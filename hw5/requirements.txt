@@ -1,0 +1,3 @@
+prefect==3.6.4
+# Newer FastAPI releases removed Body(min_items), used by Prefect 3.6.4.
+fastapi==0.121.3
