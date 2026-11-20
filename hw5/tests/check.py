@@ -31,10 +31,16 @@ command=${!#}
 echo "$command" >> "$CHECK_DIR/calls"
 if [[ $command == *'tar -xzf'* ]]; then cat > "$CHECK_DIR/upload.tar.gz"; fi
 if [[ ${FAIL_UPLOAD:-0} == 1 ]]; then exit 42; fi
+if [[ -n ${FAIL_STAGE:-} && $command == *"$FAIL_STAGE"* ]]; then exit 42; fi
 ''')
     subprocess.run(["bash", str(home / "scripts/deploy.sh")], env=env, check=True)
     commands = calls.read_text().splitlines()
-    assert len(commands) == 2, commands
+    assert len(commands) == 6, commands
+    for command, stage in zip(commands[1:5], (
+        "deploy-hdfs-edge.sh", "deploy-yarn-edge.sh", "deploy-hive-edge.sh", "run-partitioned-sales.sh"
+    )):
+        assert "hw5" in command and stage in command, commands
+    assert all("hw5" in command and "hw4" not in command for command in commands), commands
     with tarfile.open(tmp / "upload.tar.gz") as archive:
         names = set(archive.getnames())
     required = {str(p.relative_to(home)) for p in home.rglob("*") if p.is_file()
@@ -45,6 +51,13 @@ if [[ ${FAIL_UPLOAD:-0} == 1 ]]; then exit 42; fi
                             env=dict(env, FAIL_UPLOAD="1"))
     assert result.returncode == 42
     assert len(calls.read_text().splitlines()) == 1
+    for stage, count in (("deploy-hdfs-edge.sh", 2), ("deploy-yarn-edge.sh", 3),
+                         ("deploy-hive-edge.sh", 4), ("run-partitioned-sales.sh", 5)):
+        calls.write_text("")
+        result = subprocess.run(["bash", str(home / "scripts/deploy.sh")],
+                                env=dict(env, FAIL_STAGE=stage))
+        assert result.returncode == 42
+        assert len(calls.read_text().splitlines()) == count
     # Exercise the exact remote command; failed installation must prevent loading/running.
     for filename in ("install-prefect.sh", "load-data.sh", "run-flow.sh"):
         script = home / "scripts" / filename
@@ -119,9 +132,11 @@ if command == 'beeline':
     for failure in ("", "spark"):
         result = subprocess.run(
             ["bash", str(home / "scripts/run-flow.sh")],
-            env=dict(os.environ, CHECK_FAILURE=failure),
+            env=dict(os.environ, CHECK_FAILURE=failure, PREFECT_LOGGING_LEVEL="INFO"),
             capture_output=True, text=True, timeout=180,
         )
         assert (result.returncode == 0) == (not failure), result.stdout + result.stderr
+        assert "Error emitting event" not in result.stdout + result.stderr
+        assert "Service 'EventsWorker' failed" not in result.stdout + result.stderr
     assert list((home / "runtime").glob("flow-*.log"))
     print("PASS: run-flow.sh starts local API, saves log and preserves flow failure exit status")

@@ -7,13 +7,13 @@ ssh_opts=(-i "$HOME/.ssh/team_internal" -o BatchMode=yes -o StrictHostKeyCheckin
 
 for host in $DATANODE_HOSTS; do
   ssh "${ssh_opts[@]}" "$SSH_USER@$host" 'systemctl is-active --quiet hdfs-datanode' || {
-    echo 'HW2 requires the running HDFS cluster from HW1. Complete hw1 first.' >&2
+    echo 'YARN requires running HDFS. Complete deploy-hdfs-edge.sh first.' >&2
     exit 1
   }
 done
 ssh "${ssh_opts[@]}" "$SSH_USER@$NAMENODE_HOST" \
   'systemctl is-active --quiet hdfs-namenode && systemctl is-active --quiet hdfs-secondarynamenode && sudo -u hdfs /opt/hadoop/bin/hdfs --config /etc/hadoop/conf dfsadmin -report' || {
-    echo 'HW2 requires the running HDFS cluster from HW1. Complete hw1 first.' >&2
+    echo 'YARN requires running HDFS. Complete deploy-hdfs-edge.sh first.' >&2
     exit 1
   }
 

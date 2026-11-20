@@ -1,6 +1,6 @@
 # ДЗ5: Prefect + Spark + YARN
 
-Обработка продаж в потоке Prefect 3.6.4 на кластере из [ДЗ4](../hw4/README.md). На edge `team-01-en` должны быть Java 11, Python 3.10–3.14, Hadoop 3.4.2, Spark 3.5.7 и Hive 4.0.0-alpha-2. HDFS, YARN, HiveServer2 и Metastore должны работать; на обоих NodeManager нужен `/usr/bin/python3` одной версии. Установка ДЗ4 подготавливает эти компоненты.
+Обработка продаж в потоке Prefect 3.6.4 на кластере ДЗ1–ДЗ4, установка которого включена в эту папку. На edge `team-01-en` должны быть Java 11, Python 3.10–3.14, Hadoop 3.4.2, Spark 3.5.7 и Hive 4.0.0-alpha-2. HDFS, YARN, HiveServer2 и Metastore должны работать; на обоих NodeManager нужен `/usr/bin/python3` одной версии. Установка ДЗ4 выполняется автоматически и подготавливает эти компоненты.
 
 На локальной машине нужны `bash`, `ssh`, `tar` и ключ `~/.ssh/id_ed25519_mts_course`. Пользователь `team` на edge должен иметь `sudo` без пароля и доступ к `/user/team` в HDFS. Адрес edge и пользователь находятся в `cluster.conf`. HDFS и YARN используют существующую конфигурацию `/etc/hadoop/yarn-conf`.
 
@@ -10,7 +10,7 @@
 ./hw5/scripts/deploy.sh
 ```
 
-Скрипт копирует папку в `~/data-platforms/hw5` на edge, проверяет наличие компонентов, устанавливает `python3-venv` и Prefect в отдельное окружение `.venv`. Версии Prefect и совместимого FastAPI закреплены в `requirements.txt`. Затем предварительно загружает `data/sales.csv` в HDFS и запускает поток. Существующий кластер не переустанавливается. Для другого локального SSH-ключа задайте `LOCAL_SSH_KEY`.
+Скрипт копирует папку в `~/data-platforms/hw5` на edge, выполняет установку ДЗ1–ДЗ4, проверяет наличие компонентов, устанавливает `python3-venv` и Prefect в отдельное окружение `.venv`. Версии Prefect и совместимого FastAPI закреплены в `requirements.txt`. Затем предварительно загружает `data/sales.csv` в HDFS и запускает поток. Полный запуск рассчитан на чистые серверы. Для другого локального SSH-ключа задайте `LOCAL_SSH_KEY`.
 
 Поток `hw5-daily-sales` находится в `flow.py`. Задачи выполняются последовательно, без кэширования результатов:
 
@@ -54,7 +54,7 @@ source scripts/env.sh
 "$HADOOP_HOME/bin/yarn" logs -applicationId application_XXXXXXXXXXXXX_XXXX
 ```
 
-В статусе приложения ожидаются `FINISHED` и `SUCCEEDED`. Driver находится в YARN благодаря режиму `cluster`, подробнее — в [документации Spark 3.5.7](https://spark.apache.org/docs/3.5.7/running-on-yarn.html). Веб-интерфейсы кластера доступны через `./hw4/scripts/open-web.sh` с локальной машины.
+В статусе приложения ожидаются `FINISHED` и `SUCCEEDED`. Driver находится в YARN благодаря режиму `cluster`, подробнее — в [документации Spark 3.5.7](https://spark.apache.org/docs/3.5.7/running-on-yarn.html). Веб-интерфейсы кластера доступны через `./hw5/scripts/open-web.sh` с локальной машины.
 
 Локальные проверки без подключения к учебному кластеру:
 

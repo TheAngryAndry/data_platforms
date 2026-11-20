@@ -39,15 +39,17 @@
 В requirements.txt закреплена совместимая версия FastAPI 0.121.3;
 после исправления проверки Prefect прошли.
 
-На учебный кластер ДЗ5 из этого окружения не развёртывался: отсутствует
-SSH-ключ ~/.ssh/id_ed25519_mts_course. Статус SUCCEEDED под YARN,
-доступ к реальному HDFS и таблица Hive на edge здесь не проверены.
-Для такой проверки с локальной машины:
-  ./hw5/scripts/deploy.sh
-На edge после запуска:
-  cd ~/data-platforms/hw5
-  ./scripts/check-table.sh
-  source scripts/env.sh
-  "$HADOOP_HOME/bin/yarn" application -list -appStates FINISHED -appTypes SPARK
-Затем проверьте нужный application_id из runtime/flow-*.log командами
-yarn application -status и yarn logs, приведёнными в README.md.
+Дополнительная проверка на team-01-en — 20.11.2026:
+  Чистое окружение Python 3.12: pip install -r requirements.txt,
+  pip check, prefect version и python tests/check.py — PASS.
+  importlib-metadata добавлен для CLI Prefect; ошибки EventsWorker
+  устранены выбором ephemeral-профиля без пустого PREFECT_API_URL.
+  bash scripts/load-hive-data.sh — загрузка обеих партиций ДЗ3 прошла.
+  bash scripts/run-partitioned-sales.sh — ДЗ4 SUCCEEDED,
+    application_1795070566098_0006; результат совпал с эталоном.
+  bash scripts/load-data.sh; bash scripts/run-flow.sh — ДЗ5 Completed,
+    application_1795070566098_0008 SUCCEEDED; таблица совпала с эталоном,
+    ошибок EventsWorker нет. Все команды завершились с кодом 0.
+  Spark выполнялся под YARN на внутренних узлах.
+Полная переустановка кластера не выполнялась. Для всех пяти комплектов
+изолированно проверены упаковка, единый адрес edge и остановка при сбое.

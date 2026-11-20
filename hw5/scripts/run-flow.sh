@@ -13,6 +13,7 @@ export PREFECT_SERVER_EPHEMERAL_ENABLED=true
 export PREFECT_SERVER_EPHEMERAL_STARTUP_TIMEOUT_SECONDS=90
 export PREFECT_SERVER_ANALYTICS_ENABLED=false
 # Use the local API and SQLite even when another Prefect profile is configured.
-export PREFECT_API_URL=
-export PREFECT_API_KEY=
+unset PREFECT_API_URL PREFECT_API_KEY
+export PREFECT_PROFILES_PATH=/dev/null
+export PREFECT_PROFILE=ephemeral
 .venv/bin/python flow.py 2>&1 | tee "runtime/flow-$(date -u +%Y%m%dT%H%M%SZ).log"

@@ -30,7 +30,7 @@ cd ~/data-platforms/hw3
 
 Настройки Hive сохраняются перед установкой в `/var/backups/data-platforms-hive.*`. Пароль PostgreSQL создаётся на сервере и записывается в `/etc/hive/metastore/hive-site.xml` с правами `root:hive 0640`. Схема БД инициализируется только для пустой базы.
 
-После запуска HiveServer2 выполните на edge:
+После готовности HiveServer2 данные загружаются автоматически. Для повторной загрузки на edge:
 
 ```bash
 cd ~/data-platforms/hw3
