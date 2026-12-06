@@ -1,0 +1,87 @@
+ДЗ6 — Apache Cloudberry 2.2.0, 6 декабря 2026 года
+Повторный запуск bash hw6/scripts/deploy.sh, код завершения 0.
+
+ current_user | current_database |                                                                                             version
+--------------+------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ team01       | idp              | PostgreSQL 14.10 (Apache Cloudberry 2.2.0-incubating build 13d3c58eaa0) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Nov  3 2026 15:36:21
+(1 row)
+
+CSV: 7063247 bytes, 100000 data rows (excluding header)
+BEGIN
+psql:sql/load.sql:3: NOTICE:  foreign table "team01_ext" does not exist, skipping
+DROP FOREIGN TABLE
+CREATE EXTERNAL TABLE
+psql:sql/load.sql:15: NOTICE:  HEADER means that each one of the data files has a header row
+psql:sql/load.sql:19: NOTICE:  HEADER means that each one of the data files has a header row
+External table rows: 100000
+DROP TABLE
+DROP TABLE
+CREATE TABLE
+psql:sql/load.sql:33: NOTICE:  HEADER means that each one of the data files has a header row
+INSERT 0 100000
+Internal table rows: 100000
+Distinct pickup timestamps: 63586
+Trip distribution by primary segment
+ gp_segment_id | trip_count
+---------------+------------
+             0 |      50357
+             1 |      49643
+(2 rows)
+
+Segment skew (max/min): 1.0144
+Five busiest pickup hours (local time)
+ pickup_hour | trip_count | revenue_usd
+-------------+------------+-------------
+          12 |       7708 |   216602.92
+          11 |       7006 |   191713.68
+           0 |       6461 |   183096.58
+          13 |       6327 |   181359.49
+           1 |       6160 |   164619.64
+(5 rows)
+
+Five busiest pickup zones
+ pickup_zone_id |  borough  |             zone             | trip_count | revenue_usd
+----------------+-----------+------------------------------+------------+-------------
+            132 | Queens    | JFK Airport                  |       8035 |   620416.07
+            186 | Manhattan | Penn Station/Madison Sq West |       4302 |   102142.93
+            161 | Manhattan | Midtown Center               |       4073 |   103208.12
+            138 | Queens    | LaGuardia Airport            |       3879 |   238102.51
+            237 | Manhattan | Upper East Side South        |       3360 |    63214.83
+(5 rows)
+
+SELECT 6
+Daily summary
+ pickup_day | trip_count | revenue_usd | avg_distance_miles
+------------+------------+-------------+--------------------
+ 2002-12-31 |          2 |        0.00 |              0.630
+ 2009-01-01 |          1 |        9.40 |              0.460
+ 2023-12-31 |         10 |      224.62 |              2.601
+ 2024-01-01 |      70495 |  2142721.65 |              4.227
+ 2024-01-02 |      29491 |   861406.75 |              4.152
+ 2024-01-03 |          1 |       18.00 |              1.410
+(6 rows)
+
+Daily summary totals (days, trips, USD): 6 100000 3004380.42
+ANALYZE
+ANALYZE
+DROP FOREIGN TABLE
+COMMIT
+Relation sizes in bytes
+ taxi_bytes | daily_bytes | total_bytes
+------------+-------------+-------------
+    7929856 |      163840 |     8093696
+(1 row)
+
+ external_table_removed
+------------------------
+ t
+(1 row)
+
+CSV removed: /srv/gpfdist/team01/team01_taxi.XGy4j8nd.csv
+
+Отдельная проверка в новой SSH-сессии после завершения загрузки:
+  SELECT count(*) для team01.team01_taxi: 100000.
+  Строки team01.team01_daily: 3 на сегменте 0, 3 на сегменте 1.
+  pg_stat_user_tables.last_analyze заполнен для team01_taxi и team01_daily.
+  to_regclass('team01.team01_ext') IS NULL: t.
+  /srv/gpfdist/team01/ пуст. Временная копия CSV удалена.
