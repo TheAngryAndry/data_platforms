@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -eo pipefail
 
-# The cluster script initializes PATH and libpq for non-interactive SSH sessions.
 source /usr/cloudberry-db/cloudberry-env.sh
 set -u
 export LC_ALL=C
@@ -42,7 +41,6 @@ trap 'rm -f -- "$csv"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 cp /srv/gpfdist/taxi_small.csv "$csv"
-# gpfdist reads the shared sample under a separate OS account.
 chmod 0644 "$csv"
 
 header='pickup_day,pickup_zone_id,passenger_count,trip_distance,amount_cents,vendor_id,pickup_at,dropoff_at'
