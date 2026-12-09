@@ -13,10 +13,5 @@ bash hw2/scripts/deploy.sh  # ДЗ1–ДЗ2
 bash hw3/scripts/deploy.sh  # ДЗ1–ДЗ3
 bash hw4/scripts/deploy.sh  # ДЗ1–ДЗ4
 bash hw5/scripts/deploy.sh  # ДЗ1–ДЗ5
-```
-
-[ДЗ6](hw6/README.md) выполняется на готовом кластере Apache Cloudberry. Запуск из корня репозитория:
-
-```bash
-bash hw6/scripts/deploy.sh
+bash hw6/scripts/deploy.sh  # ДЗ1–ДЗ6
 ```
