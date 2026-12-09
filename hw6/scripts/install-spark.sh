@@ -21,7 +21,8 @@ archive="spark-$version-bin-hadoop3.tgz"
 if [[ ! -x /opt/spark-$version-bin-hadoop3/bin/spark-submit ]]; then
   install -d /var/cache/spark
   cd /var/cache/spark
-  curl -fL "https://archive.apache.org/dist/spark/spark-$version/$archive" -o "$archive"
+  curl -fL --connect-timeout 15 --speed-limit 524288 --speed-time 20 "https://archive.apache.org/dist/spark/spark-$version/$archive" -o "$archive" ||
+    curl -fL --connect-timeout 15 "https://mirrors.huaweicloud.com/apache/spark/spark-$version/$archive" -o "$archive"
   curl -fL "https://archive.apache.org/dist/spark/spark-$version/$archive.sha512" -o "$archive.sha512"
   sha512sum -c "$archive.sha512"
   tar --no-same-owner -xzf "$archive" -C /opt

@@ -29,7 +29,8 @@ install -d -o root -g hive -m 0750 /etc/hive/metastore
 if [[ ! -x /opt/apache-hive-$HIVE_VERSION-bin/bin/hive ]]; then
   archive="apache-hive-$HIVE_VERSION-bin.tar.gz"
   url="https://archive.apache.org/dist/hive/hive-$HIVE_VERSION/$archive"
-  curl -fL "$url" -o "/var/cache/hive/$archive"
+  curl -fL --connect-timeout 15 --speed-limit 524288 --speed-time 20 "$url" -o "/var/cache/hive/$archive" ||
+    curl -fL --connect-timeout 15 "https://mirrors.huaweicloud.com/apache/hive/hive-$HIVE_VERSION/$archive" -o "/var/cache/hive/$archive"
   curl -fL "$url.sha256" -o "/var/cache/hive/$archive.sha256"
   (cd /var/cache/hive && sha256sum -c "$archive.sha256")
   tar -xzf "/var/cache/hive/$archive" -C /opt
